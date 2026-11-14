@@ -12,6 +12,13 @@ import {
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
 export async function POST(req: Request) {
   const limited = await rateLimit({
     action: "ders-plani",

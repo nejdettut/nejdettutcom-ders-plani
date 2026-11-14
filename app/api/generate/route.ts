@@ -129,36 +129,52 @@ const PLAN_EXAMPLE = `{
   "keyConcepts": ["toplama", "onluk", "birlik", "elde"],
   "materials": ["tahta", "renkli tebeşir/kalem", "sayma pulları", "çalışma kağıdı", "görsel kartlar"],
   "introduction": {
-    "minutes": 8,
-    "steps": [
+    "durationMinutes": 8,
+    "activities": [
       "Önceki dersin kısa tekrarı: tek basamaklı toplama örnekleri",
       "Günlük yaşamdan bir toplama problemi sorulur (ör. 'Markette 23 elma vardı, 14 elma daha geldi. Kaç elma oldu?')"
     ]
   },
   "development": {
-    "minutes": 24,
+    "durationMinutes": 24,
     "steps": [
-      "Onluk ve birlik kavramı tahtada görselle açıklanır",
-      "Sayma pullarıyla 23 + 14 somut olarak yapılır",
-      "Birkaç örnek birlikte tahtada çözülür",
-      "Öğrenciler eşli çalışmada 3 soru çözer, öğretmen gezer"
+      {
+        "stepTitle": "Onluk ve birlik görseli",
+        "description": "Onluk ve birlik kavramı tahtada abaküs veya blokla açıklanır.",
+        "durationMinutes": 6
+      },
+      {
+        "stepTitle": "Somut materyalle çözüm",
+        "description": "Sayma pullarıyla 23 + 14 örneği somut olarak yapılır; öğrenciler birlikte sayar.",
+        "durationMinutes": 8
+      },
+      {
+        "stepTitle": "Model çözüm",
+        "description": "Birkaç örnek öğretmen rehberliğinde tahtada çözülür.",
+        "durationMinutes": 5
+      },
+      {
+        "stepTitle": "Eşli uygulama",
+        "description": "Öğrenciler eşli çalışmada 3 soru çözer, öğretmen gezerek destek verir.",
+        "durationMinutes": 5
+      }
     ]
   },
   "assessment": {
-    "minutes": 8,
-    "steps": [
+    "durationMinutes": 8,
+    "activities": [
       "Çalışma kağıdından 5 soru bireysel olarak çözülür",
-      "Kısa sözel soru-cevap ile pekiştirme"
+      "Kısa sözel soru-cevap ile pekiştirme yapılır"
     ],
     "sampleQuestions": [
-      { "question": "34 + 25 işleminin sonucu kaçtır?", "bloom": "uygula" },
-      { "question": "Toplama işleminde 'elde' nedir, açıklar mısın?", "bloom": "anla" }
+      "34 + 25 işleminin sonucu kaçtır?",
+      "Toplama işleminde 'elde' nedir, açıklar mısın?"
     ]
   },
   "homework": "5 adet eldesiz iki basamaklı toplama sorusu ve bir günlük yaşam problemi.",
-  "differentiation": {
-    "support": "Daha yavaş öğrenen öğrenciler için sayma pulu kullanmaya devam edilir; soru sayısı 3'e indirilir.",
-    "extension": "Hızlı bitirenler için eldeli toplama soruları ve küçük problem çözme görevi verilir."
-  },
+  "differentiation": [
+    "Destek: Daha yavaş öğrenen öğrenciler için sayma pulu kullanımı sürdürülür; soru sayısı 3'e indirilir.",
+    "Zenginleştirme: Hızlı bitirenler için eldeli toplama soruları ve küçük bir problem çözme görevi verilir."
+  ],
   "curriculumAlignment": "MEB İlkokul 3. Sınıf Matematik Dersi Öğretim Programı, Sayılar ve İşlemler alanı, M.3.1.2.1 kazanımı."
 }`;

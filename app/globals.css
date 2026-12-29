@@ -60,3 +60,23 @@ body {
       linear-gradient(180deg, #0b1220 0%, #0a0f1b 100%);
   }
 }
+
+/* "Yazdır / PDF": dark-mode text would be unreadable on white paper. */
+@media print {
+  body,
+  body * {
+    color: #0f172a !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+  body {
+    background: #fff !important;
+    min-height: 0;
+  }
+  li,
+  h2,
+  h3 {
+    break-inside: avoid;
+  }
+}

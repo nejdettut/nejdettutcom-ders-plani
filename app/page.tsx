@@ -2,8 +2,8 @@ import { DersPlaniApp } from "@/components/ders-plani-app";
 
 export default function HomePage() {
   return (
-    <main className="mx-auto max-w-6xl px-6 py-10 sm:py-14">
-      <header className="mb-10 flex flex-wrap items-start justify-between gap-4">
+    <main className="mx-auto max-w-6xl px-6 py-10 sm:py-14 print:p-0">
+      <header className="mb-10 print:hidden flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-brand-indigo">
             Yapay Zekâ Projesi
@@ -30,7 +30,7 @@ export default function HomePage() {
 
       <DersPlaniApp />
 
-      <footer className="mt-20 border-t border-slate-200 pt-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
+      <footer className="print:hidden mt-20 border-t border-slate-200 pt-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:text-slate-400">
         Bir{" "}
         <a
           href="https://www.nejdettut.com"

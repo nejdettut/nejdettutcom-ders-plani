@@ -66,24 +66,24 @@ export const LessonPlanSchema = z.object({
   keyConcepts: z.array(z.string()).min(3).max(10),
   materials: z.array(z.string()).min(2).max(10),
   introduction: z.object({
-    durationMinutes: z.number().int().min(1).max(30),
+    durationMinutes: z.number().int().min(1).max(60),
     activities: z.array(z.string()).min(1).max(5),
   }),
   development: z.object({
-    durationMinutes: z.number().int().min(10).max(90),
+    durationMinutes: z.number().int().min(10).max(120),
     steps: z
       .array(
         z.object({
           stepTitle: z.string(),
           description: z.string(),
-          durationMinutes: z.number().int().min(1).max(60),
+          durationMinutes: z.number().int().min(1).max(100),
         }),
       )
       .min(2)
       .max(6),
   }),
   assessment: z.object({
-    durationMinutes: z.number().int().min(1).max(30),
+    durationMinutes: z.number().int().min(1).max(60),
     activities: z.array(z.string()).min(1).max(5),
     sampleQuestions: z.array(z.string()).min(2).max(6),
   }),

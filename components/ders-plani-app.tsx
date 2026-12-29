@@ -124,11 +124,13 @@ export function DersPlaniApp() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ subject, topic, grade, duration, method, notes }),
       });
-      const data = await r.json();
-      if (!r.ok) setError(data.error ?? "Bilinmeyen hata.");
-      else setResult(data as PlanResult);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Ağ hatası.");
+      // Gateway errors (timeouts etc.) come back as HTML, not JSON.
+      const data = await r.json().catch(() => null);
+      if (!r.ok || !data) {
+        setError(data?.error ?? "Sunucu yanıt vermedi. Lütfen biraz sonra tekrar dene.");
+      } else setResult(data as PlanResult);
+    } catch {
+      setError("Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.");
     } finally {
       setLoading(false);
     }
@@ -155,15 +157,16 @@ export function DersPlaniApp() {
       const slug = result.meta.topic
         .replace(/[^a-zA-Z0-9çğıöşüÇĞİÖŞÜ _-]/g, "")
         .replace(/\s+/g, "-")
-        .toLowerCase()
+        .toLocaleLowerCase("tr-TR")
         .slice(0, 40) || "ders-plani";
       a.download = `${slug}.docx`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "İndirme hatası.");
+      // Safari and Firefox can cancel the download if the URL is revoked at once.
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    } catch {
+      setError("Word belgesi indirilemedi. İnternetini kontrol edip tekrar dene.");
     } finally {
       setExporting(false);
     }
@@ -177,9 +180,9 @@ export function DersPlaniApp() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-5">
+    <div className="grid gap-6 lg:grid-cols-5 print:block">
       {/* Input column */}
-      <div className="space-y-4 lg:col-span-2">
+      <div className="space-y-4 lg:col-span-2 print:hidden">
         <div className={CARD}>
           <div className="border-b border-slate-200 px-5 py-4 dark:border-slate-800">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-slate-100">
@@ -196,6 +199,7 @@ export function DersPlaniApp() {
                 type="text"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
+                maxLength={120}
                 placeholder="örn: Matematik, Fen Bilimleri, Türkçe…"
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
               />
@@ -209,12 +213,13 @@ export function DersPlaniApp() {
                 type="text"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
+                maxLength={300}
                 placeholder="örn: Kesirlerle toplama ve çıkarma"
                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label className={cn("mb-1.5 block text-xs font-semibold uppercase tracking-wider", MUTED_TEXT)}>
                   Sınıf
@@ -273,6 +278,7 @@ export function DersPlaniApp() {
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
+                maxLength={500}
                 placeholder="örn: Sınıfta akıllı tahta var; 24 öğrenci; 3 destekli öğrenme ihtiyacı var"
                 className="block h-20 w-full resize-y rounded-lg border border-slate-300 bg-white p-3 text-xs leading-relaxed dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
               />
@@ -330,7 +336,7 @@ export function DersPlaniApp() {
         {error ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-900 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-200"
+            className="flex items-start gap-2 rounded-lg border print:hidden border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-900 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-200"
           >
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
             <span>{error}</span>
@@ -382,7 +388,7 @@ export function DersPlaniApp() {
               <p className={cn("mt-2 text-sm leading-relaxed", MUTED_TEXT)}>
                 {result.plan.summary}
               </p>
-              <div className="mt-4 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap gap-2 print:hidden">
                 <button
                   type="button"
                   onClick={downloadDocx}

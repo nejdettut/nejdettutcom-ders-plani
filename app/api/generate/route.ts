@@ -72,6 +72,8 @@ export async function POST(req: Request) {
         prompt,
         temperature: 0.35,
         maxOutputTokens: 4000,
+        // Reasoning tokens count against the output limit and can cut the JSON off.
+        providerOptions: { groq: { reasoningEffort: "low" } },
       });
       const jsonText = extractJson(text);
       if (!jsonText) return null;
@@ -85,6 +87,7 @@ export async function POST(req: Request) {
   for (let i = 0; i < 2; i++) {
     const parsed = await attempt();
     if (!parsed) continue;
+    trimLists(parsed);
     const result = LessonPlanSchema.safeParse(parsed);
     if (result.success) {
       return json({
@@ -106,6 +109,23 @@ export async function POST(req: Request) {
     { error: "Plan üretilemedi. Lütfen biraz sonra tekrar dene." },
     502,
   );
+}
+
+// An extra item from the model should not discard an otherwise valid plan.
+function trimLists(plan: Record<string, any>): void {
+  const limits: [Record<string, any> | undefined, string, number][] = [
+    [plan, "objectives", 8],
+    [plan, "keyConcepts", 10],
+    [plan, "materials", 10],
+    [plan, "differentiation", 5],
+    [plan.introduction, "activities", 5],
+    [plan.development, "steps", 6],
+    [plan.assessment, "activities", 5],
+    [plan.assessment, "sampleQuestions", 6],
+  ];
+  for (const [parent, key, max] of limits) {
+    if (parent && Array.isArray(parent[key])) parent[key] = parent[key].slice(0, max);
+  }
 }
 
 function extractJson(text: string): string | null {
